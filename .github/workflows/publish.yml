@@ -1,0 +1,29 @@
+name: Publish to npm
+
+# Publishes wolfmd to npm when you create a GitHub Release.
+# Needs one repo secret: NPM_TOKEN -- an npm *Automation* token
+# (npmjs.com > Access Tokens > Generate New Token > Automation).
+# Automation tokens bypass 2FA, so publishing from here never asks for
+# a one-time code. A normal "Publish" token will fail with 401.
+#
+# To release: repo > Releases > Draft a new release > tag v0.1.0 > Publish.
+# The workflow publishes that version to npm.
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
